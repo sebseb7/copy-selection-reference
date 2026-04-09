@@ -1,0 +1,60 @@
+{
+  "name": "copy-selection-reference-dev",
+  "displayName": "Copy Selection Reference",
+  "description": "Copies file:lineFrom:lineTo instead of the selected text.",
+  "repository": "https://github.com/sebseb7/copy-selection-reference",
+  "version": "1.0.0",
+  "publisher": "sebseb7",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:copySelectionReference.copyReference"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "copySelectionReference.copyReference",
+        "title": "Copy Selection Reference"
+      },
+      {
+        "command": "copySelectionReference.toggleMode",
+        "title": "Toggle Copy Mode"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "copySelectionReference.copyReference",
+        "key": "ctrl+c",
+        "mac": "cmd+c",
+        "when": "editorTextFocus && editorHasSelection"
+      },
+      {
+        "command": "copySelectionReference.toggleMode",
+        "key": "ctrl+alt+c",
+        "mac": "cmd+alt+c",
+        "when": "editorTextFocus"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.5.4"
+  },
+  "files": [
+    "out/",
+    "src/",
+    "LICENSE.txt",
+    "README.md"
+  ]
+}
