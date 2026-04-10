@@ -4,7 +4,8 @@ import * as path from 'node:path';
 enum CopyMode {
   Off = 'off',
   Ref = 'ref',
-  Truc = 'truc'
+  Truc = 'truc',
+  Full = 'full'
 }
 
 interface ExtensionState {
@@ -124,12 +125,36 @@ function buildTrucReference(editor: vscode.TextEditor): string | undefined {
   return resultLines.join('\n');
 }
 
+function buildFullReference(editor: vscode.TextEditor): string | undefined {
+  const { document, selection } = editor;
+
+  if (selection.isEmpty) {
+    return undefined;
+  }
+
+  const { startLine, endLine } = getSelectedLineRange(selection);
+
+  const resultLines: string[] = [];
+  resultLines.push(`\`\`\`${document.uri.fsPath}`);
+
+  for (let lineNumber = startLine; lineNumber <= endLine; lineNumber++) {
+    const line = document.lineAt(lineNumber - 1);
+    resultLines.push(line.text);
+  }
+
+  resultLines.push('```');
+
+  return resultLines.join('\n');
+}
+
 function buildReference(editor: vscode.TextEditor, mode: CopyMode): string | undefined {
   switch (mode) {
     case CopyMode.Ref:
       return buildNormalReference(editor);
     case CopyMode.Truc:
       return buildTrucReference(editor);
+    case CopyMode.Full:
+      return buildFullReference(editor);
     case CopyMode.Off:
       return undefined;
   }
@@ -143,6 +168,8 @@ function getModeDisplayName(mode: CopyMode): string {
       return 'Ref';
     case CopyMode.Truc:
       return 'Truc';
+    case CopyMode.Full:
+      return 'Full';
   }
 }
 
@@ -154,6 +181,8 @@ function getStatusBarIcon(mode: CopyMode): string {
       return '📄';
     case CopyMode.Truc:
       return '📝';
+    case CopyMode.Full:
+      return '📋';
   }
 }
 
@@ -194,14 +223,17 @@ export function activate(context: vscode.ExtensionContext) {
 
       await vscode.env.clipboard.writeText(ref);
       const modeName = getModeDisplayName(state.mode);
-      vscode.window.setStatusBarMessage(`Copied reference (${modeName.toLowerCase()}): ${ref.substring(0, 50)}${ref.length > 50 ? '...' : ''}`, 2000);
+      vscode.window.setStatusBarMessage(
+        `Copied reference (${modeName.toLowerCase()}): ${ref.substring(0, 50)}${ref.length > 50 ? '...' : ''}`,
+        2000
+      );
     }
   );
 
   const toggleModeCommand = vscode.commands.registerCommand(
     'copySelectionReference.toggleMode',
     () => {
-      // Cycle through modes: Off -> Ref -> Truc -> Off
+      // Cycle through modes: Off -> Ref -> Truc -> Full -> Off
       switch (state.mode) {
         case CopyMode.Off:
           state.mode = CopyMode.Ref;
@@ -210,6 +242,9 @@ export function activate(context: vscode.ExtensionContext) {
           state.mode = CopyMode.Truc;
           break;
         case CopyMode.Truc:
+          state.mode = CopyMode.Full;
+          break;
+        case CopyMode.Full:
           state.mode = CopyMode.Off;
           break;
       }

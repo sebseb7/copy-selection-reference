@@ -1,18 +1,15 @@
 {
-  "name": "copy-selection-reference-dev",
+  "name": "copy-selection-reference",
   "displayName": "Copy Selection Reference",
   "description": "Copies file:lineFrom:lineTo instead of the selected text.",
   "repository": "https://github.com/sebseb7/copy-selection-reference",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "publisher": "sebseb7",
   "engines": {
     "vscode": "^1.90.0"
   },
   "categories": [
     "Other"
-  ],
-  "activationEvents": [
-    "onCommand:copySelectionReference.copyReference"
   ],
   "main": "./out/extension.js",
   "contributes": {
